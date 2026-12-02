@@ -1,0 +1,149 @@
+services:
+  # 0. قاعدة البيانات (PostgreSQL)
+  user-db:
+    image: postgres:16-alpine
+    container_name: user-db
+    environment:
+      POSTGRES_USER: ${POST_USER}
+      POSTGRES_PASSWORD: ${POST_PASSWORD}
+      POSTGRES_DB: user-db
+    ports:
+      - "${USER_DB_PORT}:5432"
+    volumes:
+      - users_data:/var/lib/postgresql/data
+    networks:
+      - users-svc-net
+      
+  company-db:
+    image: postgres:16-alpine
+    container_name: company-db
+    environment:
+      POSTGRES_USER: ${POST_USER}
+      POSTGRES_PASSWORD: ${POST_PASSWORD}
+      POSTGRES_DB: company-db
+    ports:
+      - "${COMPANY_DB_PORT}:5432"
+    volumes:
+      - company_data:/var/lib/postgresql/data
+    networks:
+      - company-svc-net
+
+
+  job-db:
+    image: postgres:16-alpine
+    container_name: job-db
+    environment:
+      POSTGRES_USER: ${POST_USER}
+      POSTGRES_PASSWORD: ${POST_PASSWORD}
+      POSTGRES_DB: job-db
+    ports:
+      - "${JOB_DB_PORT}:5432"
+    volumes:
+      - job_data:/var/lib/postgresql/data
+    networks:
+      - job-svc-net
+
+
+  app-db:
+    image: postgres:16-alpine
+    container_name: app-db
+    environment:
+      POSTGRES_USER: ${POST_USER}
+      POSTGRES_PASSWORD: ${POST_PASSWORD}
+      POSTGRES_DB: app-db
+    ports:
+      - "${APP_DB_PORT}:5432"
+    volumes:
+      - app_data:/var/lib/postgresql/data
+    networks:
+      - app-svc-net
+
+  # 1. خدمة المستخدمين (User Service)
+  user-service:
+    image: moking977/users-image:1.0
+    container_name: user-service
+    ports:
+      - "${USER_SVC_PORT}:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://user-db:5432/user-db
+      SPRING_DATASOURCE_USERNAME: ${POST_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POST_PASSWORD}
+    depends_on:
+      - user-db
+    networks:
+      - users-svc-net
+
+  # 2. خدمة الشركات (Company Service)
+  company-service:
+    image: moking977/company-image:1.0
+    container_name: company-service
+    ports:
+      - "${COMPANY_SVC_PORT}:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://company-db:5432/company-db
+      SPRING_DATASOURCE_USERNAME: ${POST_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POST_PASSWORD}
+    depends_on:
+      - company-db
+    networks:
+      - company-svc-net
+
+  # 3. خدمة الوظائف (Job Service)
+  job-service:
+    image: moking977/jobs-image:1.0
+    container_name: job-service
+    ports:
+      - "${JOB_SVC_PORT}:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://job-db:5432/job-db
+      SPRING_DATASOURCE_USERNAME: ${POST_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POST_PASSWORD}
+    depends_on:
+      - job-db
+    networks:
+      - job-svc-net
+
+  # 4. خدمة التقديم على الوظائف (Application Service)
+  application-service:
+    image: moking977/application-image:1.0
+    container_name: application-service
+    ports:  
+      - "${APP_SVC_PORT}:8084"
+    environment:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://app-db:5432/app-db
+          SPRING_DATASOURCE_USERNAME: ${POST_USER}
+          SPRING_DATASOURCE_PASSWORD: ${POST_PASSWORD}
+          SERVICES_USERS_URL: http://user-service:8081
+          SERVICES_JOBS_URL: http://job-service:8083
+    depends_on:
+      - app-db
+      - user-service
+      - job-service
+    networks:
+      - app-svc-net
+      - users-svc-net
+      - job-svc-net
+
+  # 5. بوابة الخدمات (API Gateway)
+  api-gateway:
+      build: ./api-gateway
+      container_name: api-gateway
+      ports:
+        - "${API_PORT}:8080"
+      depends_on:
+        - company-service
+        - job-service
+      networks:
+        - company-svc-net
+        - job-svc-net
+networks:
+  users-svc-net:
+  company-svc-net:
+  job-svc-net:
+  app-svc-net:
+
+volumes:
+  users_data:
+  company_data:
+  job_data:
+  app_data:

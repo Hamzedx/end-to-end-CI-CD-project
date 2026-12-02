@@ -1,0 +1,34 @@
+# 1. ملفات الأسرار ومتغيرات البيئة (أهم سطر للأمان)
+.env
+.env.*
+!.env.example
+
+# 2. ملفات الـ Build والملفات المترجمة لـ Java / Maven
+target/
+*.jar
+*.war
+*.ear
+*.class
+hs_err_pid*
+
+# 3. ملفات محررات الأكواد (IDEs)
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# 4. ملفات السجلات (Logs) والبيانات المحلية
+*.log
+logs/
+postgres-data/
+pgdata/
+
+# 5. ملفات نظام التشغيل المؤقتة
+.DS_Store
+Thumbs.db
+desktop.ini

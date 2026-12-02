@@ -1,0 +1,33 @@
+
+# 1. ملفات الـ Build المحلية (Maven بتبنيها من الصفر جوه Docker)
+target/
+*.jar
+*.war
+*.ear
+
+# 2. ملفات Git (ملهاش لازمة جوه الـ Image وبتكبر حجم الـ Build Context)
+.git/
+.gitignore
+.gitattributes
+
+# 3. ملفات محررات الأكواد (IDEs)
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# 4. ملفات Docker والـ Compose نفسها
+Dockerfile
+docker-compose*.yml
+compose*.yaml
+.dockerignore
+
+# 5. الأسرار المحلية وملفات النظام والـ Logs
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+README.md
